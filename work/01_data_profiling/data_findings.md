@@ -153,4 +153,4 @@ Cross-checks:
 - **2,156,831** unique events equals the event count the generator reported for this copy (`../report_on_adwoa_claims/evidence/01_generate_dev.txt`).
 - Files read: 10 old + 9,188 new = 9,198 clickstream files, the number Adwoa's script reported reading.
 - **E1:** 101,727 unique purchase events = 101,727 unique order lines.
-- **E2:** 0 product IDs in the events are missing from the product catalogue, so every product event can be given a category.
+- **E2:** 0 product IDs in the events are missing from the product catalogue, so every product event can be given a category
