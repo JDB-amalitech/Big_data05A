@@ -1,0 +1,69 @@
+"""Find, check and read the raw exports with explicit schemas (reused by every job)."""
+import glob
+import pyarrow.parquet as pq
+from pyspark.sql import functions as F
+from pyspark.sql.types import (StringType, LongType, IntegerType, DoubleType,
+                               DecimalType, TimestampType, TimestampNTZType)
+
+ORDERS_NEW_FROM = "export_date=2025-08-02"     # F9: orders switch format with this export
+
+
+class SchemaChanged(Exception):
+    """Raised when a raw file is missing columns or has changed types."""
+
+
+def _arrow_type(t):
+    """The type name a Parquet file header shows for each Spark type in schemas.py."""
+    if isinstance(t, DecimalType):
+        return f"decimal128({t.precision}, {t.scale})"
+    return {StringType: "string", LongType: "int64", IntegerType: "int32", DoubleType: "double",
+            TimestampNTZType: "timestamp[us]", TimestampType: "timestamp[us, tz=UTC]"}[type(t)]
+
+
+def check_contract(schema, folders):
+    """Compare each file's header with the schema.
+    Adapts to: columns in another order (read by name), extra new columns (warned, not used yet).
+    Stops on: missing/renamed columns or changed types, because their meaning is unknown."""
+    expected = {f.name: _arrow_type(f.dataType) for f in schema.fields}
+    errors, warnings, n_files = [], [], 0
+    for folder in folders:
+        for path in sorted(glob.glob(f"{folder}/**/*.parquet", recursive=True)):
+            n_files += 1
+            actual = {c.name: str(c.type) for c in pq.read_schema(path)}
+            missing = [c for c in expected if c not in actual]
+            changed = [f"{c}: {expected[c]} -> {actual[c]}" for c in expected if c in actual and actual[c] != expected[c]]
+            extra = [f"{c} ({t})" for c, t in actual.items() if c not in expected]
+            if missing or changed:
+                errors.append(f"{path}\n   missing: {missing}\n   type changed: {changed}\n   new: {extra}")
+            elif extra:
+                warnings.append(f"{path}: new column(s) not used yet: {extra}")
+    if warnings:
+        print(f"WARNING: {len(warnings)} file(s) have new columns. Continuing; add them to schemas.py to use them.")
+        print("\n".join(warnings[:10]))
+    if errors:
+        raise SchemaChanged(f"STOPPED: {len(errors)} of {n_files} file(s) are missing columns or changed types. "
+                            "Nothing was read or written. Add a mapping for the new layout, then re-run the affected month.\n"
+                            + "\n".join(errors[:20]))
+    return n_files
+
+
+def read(spark, schema, folders):
+    """Read the files inside the folders with an explicit schema; keep each row's file name."""
+    return (spark.read.schema(schema).option("recursiveFileLookup", "true").parquet(*folders)
+                 .withColumn("source_file", F.col("_metadata.file_path")))
+
+
+def event_folders(data):
+    old = sorted(glob.glob(f"{data}/clickstream/year=*"))
+    new = sorted(glob.glob(f"{data}/clickstream/ingest_date=*"))
+    if not old and not new:
+        raise FileNotFoundError(f"STOPPED: no clickstream folders under {data}. Check --data.")
+    return old, new
+
+
+def order_folders(data):
+    exports = sorted(glob.glob(f"{data}/orders/export_date=*"))
+    if not exports:
+        raise FileNotFoundError(f"STOPPED: no order exports under {data}. Check --data.")
+    return ([e for e in exports if e.split("/")[-1] < ORDERS_NEW_FROM],
+            [e for e in exports if e.split("/")[-1] >= ORDERS_NEW_FROM])
