@@ -1,0 +1,6 @@
+.env
+work/_archive_*/
+work/baseline_report.csv
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

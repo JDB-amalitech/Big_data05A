@@ -1,0 +1,12 @@
+# Evidence 04: Adwoa's script on the full history (scale 1.0), first run
+# Date: 2026-12-15. Container: pandas "laptop" service (2 CPU, 2 GB, no swap).
+# Command:
+#   docker compose --profile baseline run --rm pandas
+#   echo $?
+# Time and peak memory not captured for this run (see evidence 06).
+# Terminal prompts and the Docker AI hint line removed; output otherwise unchanged.
+
+Container resourcesmodule05a-pandas-run-2fd897785610 Creating
+Container resourcesmodule05a-pandas-run-2fd897785610 Created
+reading 9,229 files from /home/jovyan/data/history/clickstream
+137

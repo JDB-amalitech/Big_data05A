@@ -1,0 +1,18 @@
+# Evidence 05: Adwoa's script on the development copy (scale 0.02), run D, with exit code and time
+# Date: 2026-12-15. Container: pandas "laptop" service (2 CPU, 2 GB, no swap).
+# Command:
+#   time BASELINE_DATASET=dev docker compose --profile baseline run --rm pandas 2>&1 | tee <this file>
+#   echo "exit code: ${PIPESTATUS[0]}"
+# Peak memory not sampled for this run.
+
+ Container resourcesmodule05a-pandas-run-2c517605d6c7 Creating
+ Container resourcesmodule05a-pandas-run-2c517605d6c7 Created
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 32s
+wrote 74 promotions to /home/jovyan/work/baseline_report.csv in 33s
+
+real    0m35.785s
+user    0m0.432s
+sys     0m0.432s
+exit code: 0

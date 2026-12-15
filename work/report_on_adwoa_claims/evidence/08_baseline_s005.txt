@@ -1,0 +1,15 @@
+# Evidence 08: Adwoa's script at scale 0.05
+# Date: 2026-12-15. Container: pandas "laptop" service (2 CPU, 2 GB, no swap).
+# Command:
+#   time BASELINE_DATASET=s005 docker compose --profile baseline run --rm pandas 2>&1 | tee <this file>
+#   echo "exit code: ${PIPESTATUS[0]}"
+# Memory sampled into 08_mem_s005.csv (rows for container ...1a35d3ac771e).
+
+ Container resourcesmodule05a-pandas-run-1a35d3ac771e Creating
+ Container resourcesmodule05a-pandas-run-1a35d3ac771e Created
+reading 9,199 files from /home/jovyan/data/s005/clickstream
+
+real    0m48.992s
+user    0m0.306s
+sys     0m0.448s
+exit code: 137

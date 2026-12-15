@@ -1,0 +1,16 @@
+# Evidence 06: Adwoa's script on the full history (scale 1.0), second run, with exit code, time and memory
+# Date: 2026-12-15. Container: pandas "laptop" service (2 CPU, 2 GB, no swap).
+# Command:
+#   time docker compose --profile baseline run --rm pandas 2>&1 | tee <this file>
+#   echo "exit code: ${PIPESTATUS[0]}"
+# Memory sampled with docker stats (about one reading every 2-3 s) into 06_mem_history.csv,
+# rows for container ...21dddf52c9e5 only.
+
+ Container resourcesmodule05a-pandas-run-21dddf52c9e5 Creating
+ Container resourcesmodule05a-pandas-run-21dddf52c9e5 Created
+reading 9,229 files from /home/jovyan/data/history/clickstream
+
+real    0m28.986s
+user    0m0.323s
+sys     0m0.292s
+exit code: 137

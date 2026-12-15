@@ -1,0 +1,31 @@
+# Evidence 03: Adwoa's script on the development copy (scale 0.02), first three runs
+# Container: pandas "laptop" service (2 CPU, 2 GB, no swap). Exit codes were not captured for these runs.
+# Runs A and B: earlier session, before the volume reset in evidence 01 (same cohort and scale).
+# Run C: 2026-12-15, after the reset and regeneration.
+# Command for each run:
+#   BASELINE_DATASET=dev docker compose --profile baseline run --rm pandas
+# Terminal prompts removed; output otherwise unchanged.
+
+## Run A
+Container resourcesmodule05a-pandas-run-1eba3693f0ec Creating
+Container resourcesmodule05a-pandas-run-1eba3693f0ec Created
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 83s
+wrote 74 promotions to /home/jovyan/work/baseline_report.csv in 88s
+
+## Run B
+Container resourcesmodule05a-pandas-run-147ebf130cba Creating
+Container resourcesmodule05a-pandas-run-147ebf130cba Created
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 49s
+wrote 74 promotions to /home/jovyan/work/baseline_report.csv in 50s
+
+## Run C
+Container resourcesmodule05a-pandas-run-09714885fd5b Creating
+Container resourcesmodule05a-pandas-run-09714885fd5b Created
+reading 9,198 files from /home/jovyan/data/dev/clickstream
+reading 25 files from /home/jovyan/data/dev/orders
+loaded 2,165,073 events and 106,023 order lines in 31s
+wrote 74 promotions to /home/jovyan/work/baseline_report.csv in 32s
