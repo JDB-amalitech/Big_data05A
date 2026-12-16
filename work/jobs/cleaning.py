@@ -41,3 +41,50 @@ def label_events(df):
                                       .when(F.col("copy_no") > 1, "duplicate")
                                       .otherwise("clean"))
               .drop("copy_no", "versions"))
+
+
+# ------------------------------------------------------------------ orders
+APP_FAULT_EXPORTS = ("2025-04-02", "2026-05-02")   # F3: exports holding the Mar 2025 – Apr 2026 orders
+KNOWN_STATUSES = ["delivered", "cancelled", "returned", "pending"]
+
+
+def _orders(df, customer_id, platform):
+    return df.select("order_id", "line_no", customer_id.alias("customer_id"),
+                     F.col("customer_id").cast("string").alias("customer_id_raw"),
+                     "product_id", "quantity", "unit_price_ghs", "discount_ghs", "promo_code",
+                     F.col("order_ts").cast("timestamp").alias("order_ts"),
+                     "channel", "city", "status",
+                     F.col("exported_at").cast("timestamp").alias("exported_at"),
+                     F.lit(platform).alias("platform"), "source_file")
+
+
+def unify_old_orders(df):
+    return _orders(df, F.col("customer_id"), "old")
+
+
+def unify_new_orders(df):
+    # F9: "C0100001" -> 100001; anything unreadable becomes NULL and is rejected below
+    return _orders(df, F.expr("try_cast(regexp_replace(customer_id, '^C', '') AS BIGINT)"), "new")
+
+
+def fix_app_clock(df):
+    """F3: app orders in the affected exports were stamped one hour late."""
+    export_day = F.to_date("exported_at")
+    shifted = (F.col("channel") == "app") & export_day.between(F.lit(APP_FAULT_EXPORTS[0]).cast("date"),
+                                                                F.lit(APP_FAULT_EXPORTS[1]).cast("date"))
+    return (df.withColumn("order_ts_recorded", F.col("order_ts"))
+              .withColumn("ts_adjusted", shifted)
+              .withColumn("order_ts", F.when(shifted, F.col("order_ts") - F.expr("INTERVAL 1 HOUR"))
+                                       .otherwise(F.col("order_ts"))))
+
+
+def label_orders(df):
+    """Label every line: 'clean', 'superseded by later export' (F2) or 'rejected: <reason>'."""
+    latest = Window.partitionBy("order_id", "line_no").orderBy(F.col("exported_at").desc(), F.col("source_file").desc())
+    bad = (F.when(F.col("order_id").isNull() | F.col("line_no").isNull(), "rejected: missing key")
+            .when(F.col("status").isNull() | ~F.col("status").isin(*KNOWN_STATUSES), "rejected: unknown status")
+            .when(F.col("customer_id").isNull() & F.col("customer_id_raw").isNotNull(), "rejected: unreadable customer_id"))
+    return (df.withColumn("copy_no", F.row_number().over(latest))
+              .withColumn("outcome", F.coalesce(bad, F.when(F.col("copy_no") > 1, "superseded by later export")
+                                                      .otherwise("clean")))
+              .drop("copy_no"))
