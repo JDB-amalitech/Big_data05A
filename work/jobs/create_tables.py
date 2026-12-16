@@ -22,14 +22,28 @@ USING iceberg
 PARTITIONED BY (months(order_ts))
 TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
 
+AUDIT = """
+CREATE TABLE IF NOT EXISTS lake.kk_audit.rejected_rows (
+    source STRING, month STRING, outcome STRING, row_key STRING,
+    source_file STRING, row_json STRING, written_at TIMESTAMP)
+USING iceberg
+PARTITIONED BY (source, month)
+TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
+
+
 
 def main():
     spark = SparkSession.builder.appName("create_tables").config("spark.sql.session.timeZone", "UTC").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
+
     spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.kk")
     spark.sql(EVENTS)
     spark.sql(ORDER_LINES)
+    spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.kk_audit")
+    spark.sql(AUDIT)
+
     spark.sql("SHOW TABLES IN lake.kk").show()
+    spark.sql("SHOW TABLES IN lake.kk_audit").show()
     spark.sql("DESCRIBE TABLE EXTENDED lake.kk.events").filter("col_name LIKE '%Part%' OR col_name = 'Provider'").show(truncate=False)
     spark.stop()
 

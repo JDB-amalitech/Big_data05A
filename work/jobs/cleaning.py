@@ -1,6 +1,7 @@
 """Cleaning rules from data_findings.md, using built-in Spark functions only (no UDFs)."""
 from pyspark.sql import Window, functions as F
 
+
 def event_name():
     """F1: one name per event type; anything unknown becomes NULL (rejected and counted)."""
     t = F.col("event_type")
@@ -27,9 +28,12 @@ def unify_new_events(df):
                      "device", "city", "referrer", "order_id", "app_version",
                      F.lit("new").alias("platform"), "source_file")
 
+HISTORY_START, HISTORY_END = "2024-10-01", "2026-10-01"   # brief: 1 Oct 2024 – 30 Sep 2026 (end excluded)
+
+
 def label_events(df):
-    """Label every row: 'clean', 'duplicate' (F7), 'conflict' (same id, different content)
-    or 'rejected: unknown event type' (F1). Nothing is silently dropped."""
+    """Label every row: 'clean', 'duplicate' (F7), 'conflict' (same id, different content),
+    'outside history range' (F12) or 'rejected: unknown event type' (F1). Nothing is silently dropped."""
     first = Window.partitionBy("event_id").orderBy("source_file")     # same order every run -> same row kept
     same_id = Window.partitionBy("event_id")
     content = F.sha2(F.concat_ws("|", *[F.col(c).cast("string") for c in
@@ -39,6 +43,8 @@ def label_events(df):
               .withColumn("outcome", F.when(F.col("event_type").isNull(), "rejected: unknown event type")
                                       .when((F.col("copy_no") > 1) & (F.col("versions") > 1), "conflict: same id, different content")
                                       .when(F.col("copy_no") > 1, "duplicate")
+                                      .when((F.col("event_ts") < HISTORY_START) | (F.col("event_ts") >= HISTORY_END),
+                                            "outside history range")
                                       .otherwise("clean"))
               .drop("copy_no", "versions"))
 
