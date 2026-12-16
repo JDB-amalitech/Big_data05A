@@ -1,11 +1,14 @@
 """Find, check and read the raw exports with explicit schemas (reused by every job)."""
+import datetime as dt
 import glob
+
 import pyarrow.parquet as pq
 from pyspark.sql import functions as F
 from pyspark.sql.types import (StringType, LongType, IntegerType, DoubleType,
                                DecimalType, TimestampType, TimestampNTZType)
 
 ORDERS_NEW_FROM = "export_date=2025-08-02"     # F9: orders switch format with this export
+LATENESS_DAYS = 7                              # F8: events arrive up to 3 days late; the re-sent copies up to 7 days
 
 
 class SchemaChanged(Exception):
@@ -55,7 +58,9 @@ def read(spark, schema, folders):
     return (spark.read.schema(schema).option("recursiveFileLookup", "true").parquet(*folders)
                  .withColumn("source_file", F.col("_metadata.file_path")))
 
+
 def event_folders(data):
+    """All clickstream folders: old layout (year=…) and new layout (ingest_date=…)."""
     old = sorted(glob.glob(f"{data}/clickstream/year=*"))
     new = sorted(glob.glob(f"{data}/clickstream/ingest_date=*"))
     if not old and not new:
@@ -64,16 +69,12 @@ def event_folders(data):
 
 
 def order_folders(data):
+    """All order exports, split into old format and new format (F9)."""
     exports = sorted(glob.glob(f"{data}/orders/export_date=*"))
     if not exports:
         raise FileNotFoundError(f"STOPPED: no order exports under {data}. Check --data.")
     return ([e for e in exports if e.split("/")[-1] < ORDERS_NEW_FROM],
             [e for e in exports if e.split("/")[-1] >= ORDERS_NEW_FROM])
-
-import datetime as dt
-import os
-
-LATENESS_DAYS = 7   # F8: events arrive up to 3 days late; the re-sent copies up to 7 days
 
 
 def month_bounds(month):
@@ -83,15 +84,25 @@ def month_bounds(month):
     return start, end
 
 
-def event_folders_for_month(data, start, end):
-    """Only the folders that can hold this month's events (F8: folders are by arrival date)."""
-    old = [p for d in (start, end)                       # the month's folder and the next month's
-           if os.path.isdir(p := f"{data}/clickstream/year={d.year}/month={d.month:02d}")]
-    new, d = [], start
-    while d < end + dt.timedelta(days=LATENESS_DAYS):    # the month's days plus the lateness margin
-        if os.path.isdir(p := f"{data}/clickstream/ingest_date={d.isoformat()}"):
-            new.append(p)
-        d += dt.timedelta(days=1)
+def event_folders_for_month(data, start, end, include_before=False, include_after=False):
+    """Only the folders that can hold this month's events (F8: folders are by arrival date).
+    include_before / include_after: the first / last month of the history also read the folders
+    outside it, so events dated outside the history are labelled and quarantined, never missed (F12)."""
+    def old_month(p):                      # ".../year=2024/month=09" -> 2024-09-01
+        return dt.date(int(p.split("year=")[1][:4]), int(p.split("month=")[1][:2]), 1)
+
+    def new_day(p):                        # ".../ingest_date=2025-07-14" -> 2025-07-14
+        return dt.date.fromisoformat(p.split("ingest_date=")[1][:10])
+
+    last_day = end + dt.timedelta(days=LATENESS_DAYS)
+    old = [p for p in sorted(glob.glob(f"{data}/clickstream/year=*/month=*"))
+           if start <= old_month(p) <= end                  # the month's folder and the next month's
+           or (include_before and old_month(p) < start)
+           or (include_after and old_month(p) > end)]
+    new = [p for p in sorted(glob.glob(f"{data}/clickstream/ingest_date=*"))
+           if start <= new_day(p) < last_day                # the month's days plus the lateness margin
+           or (include_before and new_day(p) < start)
+           or (include_after and new_day(p) >= last_day)]
     return old, new
 
 

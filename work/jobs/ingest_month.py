@@ -3,7 +3,9 @@ only that month is replaced, never appended to, and no other month is touched.""
 import argparse
 import datetime as dt
 import time
+
 from pyspark.sql import SparkSession, functions as F
+
 from schemas import EVENTS_OLD, EVENTS_NEW, ORDERS_OLD, ORDERS_NEW
 from sources import (read, check_contract, month_bounds,
                      event_folders_for_month, order_folders_for_month)
@@ -20,11 +22,14 @@ ORDER_COLS = ["order_id", "line_no", "customer_id", "product_id", "quantity", "u
 
 
 def between(col, start, end):
+    """Rows whose timestamp falls in [start, end): start included, end excluded."""
     return (F.col(col) >= F.lit(str(start)).cast("timestamp")) & (F.col(col) < F.lit(str(end)).cast("timestamp"))
 
 
 def show_counts(name, labelled):
+    """Print how many rows got each outcome (the month's reconciliation)."""
     print(f"{name}:", {r["outcome"]: r["count"] for r in labelled.groupBy("outcome").count().collect()})
+
 
 def quarantine(labelled, source, month, key):
     """Store every non-clean row with its reason. Replaces only this source + month (idempotent)."""
@@ -36,9 +41,12 @@ def quarantine(labelled, source, month, key):
                     F.current_timestamp().alias("written_at")))
     rows.writeTo("lake.kk_audit.rejected_rows").overwrite((F.col("source") == source) & (F.col("month") == month))
 
+
 def process_month(spark, data, month):
     start, end = month_bounds(month)
-    e_old, e_new = event_folders_for_month(data, start, end)
+    first = start.isoformat() == HISTORY_START      # the history's first month
+    last = end.isoformat() == HISTORY_END           # the history's last month
+    e_old, e_new = event_folders_for_month(data, start, end, include_before=first, include_after=last)
     o_old, o_new = order_folders_for_month(data, start)
 
     # 1. contract check on every file this month needs, before reading anything
@@ -48,9 +56,9 @@ def process_month(spark, data, month):
 
     # 2. events: this month's events; the first/last month also take events outside the history (F12)
     keep = between("event_ts", start, end)
-    if start.isoformat() == HISTORY_START:
+    if first:
         keep = keep | (F.col("event_ts") < HISTORY_START)
-    if end.isoformat() == HISTORY_END:
+    if last:
         keep = keep | (F.col("event_ts") >= HISTORY_END)
     events = (unify_old_events(read(spark, EVENTS_OLD, e_old))
               .unionByName(unify_new_events(read(spark, EVENTS_NEW, e_new)))
@@ -71,7 +79,8 @@ def process_month(spark, data, month):
     ol.filter("outcome = 'clean'").select(*ORDER_COLS) \
       .writeTo("lake.kk.order_lines").overwrite(between("order_ts", start, end))
     quarantine(ol, "order_lines", month, F.concat_ws("#", "order_id", F.col("line_no").cast("string")))
-    ev.unpersist(); ol.unpersist()
+    ev.unpersist()
+    ol.unpersist()
 
 
 def main():
