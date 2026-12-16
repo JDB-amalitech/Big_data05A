@@ -48,10 +48,12 @@ def check_contract(schema, folders):
 
 
 def read(spark, schema, folders):
-    """Read the files inside the folders with an explicit schema; keep each row's file name."""
+    """Read the files inside the folders with an explicit schema; keep each row's file name.
+    An empty folder list gives an empty table with the same columns."""
+    if not folders:
+        return spark.createDataFrame([], schema).withColumn("source_file", F.lit(None).cast("string"))
     return (spark.read.schema(schema).option("recursiveFileLookup", "true").parquet(*folders)
                  .withColumn("source_file", F.col("_metadata.file_path")))
-
 
 def event_folders(data):
     old = sorted(glob.glob(f"{data}/clickstream/year=*"))
@@ -67,3 +69,34 @@ def order_folders(data):
         raise FileNotFoundError(f"STOPPED: no order exports under {data}. Check --data.")
     return ([e for e in exports if e.split("/")[-1] < ORDERS_NEW_FROM],
             [e for e in exports if e.split("/")[-1] >= ORDERS_NEW_FROM])
+
+import datetime as dt
+import os
+
+LATENESS_DAYS = 7   # F8: events arrive up to 3 days late; the re-sent copies up to 7 days
+
+
+def month_bounds(month):
+    """'2026-02' -> (2026-02-01, 2026-03-01): start included, end excluded."""
+    start = dt.date.fromisoformat(month + "-01")
+    end = (start.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+    return start, end
+
+
+def event_folders_for_month(data, start, end):
+    """Only the folders that can hold this month's events (F8: folders are by arrival date)."""
+    old = [p for d in (start, end)                       # the month's folder and the next month's
+           if os.path.isdir(p := f"{data}/clickstream/year={d.year}/month={d.month:02d}")]
+    new, d = [], start
+    while d < end + dt.timedelta(days=LATENESS_DAYS):    # the month's days plus the lateness margin
+        if os.path.isdir(p := f"{data}/clickstream/ingest_date={d.isoformat()}"):
+            new.append(p)
+        d += dt.timedelta(days=1)
+    return old, new
+
+
+def order_folders_for_month(data, start):
+    """Every export made after the month began (includes late re-exports, F2)."""
+    old, new = order_folders(data)
+    after = lambda e: e.split("=")[-1] > start.isoformat()
+    return [e for e in old if after(e)], [e for e in new if after(e)]
