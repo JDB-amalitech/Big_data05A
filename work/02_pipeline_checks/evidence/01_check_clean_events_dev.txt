@@ -1,0 +1,86 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/16 13:19:44 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/16 13:19:47 INFO SparkContext: Running Spark version 4.1.2
+26/12/16 13:19:47 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 13:19:47 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 13:19:47 INFO ResourceUtils: ==============================================================
+26/12/16 13:19:47 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/16 13:19:47 INFO ResourceUtils: ==============================================================
+26/12/16 13:19:47 INFO SparkContext: Submitted application: check_clean_events
+26/12/16 13:19:47 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 13:19:47 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 13:19:47 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 13:19:47 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 13:19:47 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 13:19:47 INFO Utils: Successfully started service 'sparkDriver' on port 41253.
+26/12/16 13:19:47 INFO SparkEnv: Registering MapOutputTracker
+26/12/16 13:19:47 INFO SparkEnv: Registering BlockManagerMaster
+26/12/16 13:19:47 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/16 13:19:47 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/16 13:19:47 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/16 13:19:47 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-1761c3a3-5ad8-49ec-90d9-30a631bf7414
+26/12/16 13:19:47 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/16 13:19:48 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/16 13:19:48 WARN Utils: Service 'SparkUI' could not bind on port 4040. Attempting port 4041.
+26/12/16 13:19:48 INFO Utils: Successfully started service 'SparkUI' on port 4041.
+26/12/16 13:19:48 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://3f9cf40bf0fe:41253/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797427187037
+26/12/16 13:19:48 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/16 13:19:48 INFO ResourceProfile: Limiting resource is cpu
+26/12/16 13:19:48 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/16 13:19:48 INFO SecurityManager: Changing view acls to: jovyan
+26/12/16 13:19:48 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/16 13:19:48 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/16 13:19:48 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/16 13:19:48 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/16 13:19:48 INFO Executor: Starting executor ID driver on host 3f9cf40bf0fe
+26/12/16 13:19:48 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/16 13:19:48 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/16 13:19:48 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/16 13:19:48 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@3c79fbd3 for default.
+26/12/16 13:19:48 INFO Executor: Fetching spark://3f9cf40bf0fe:41253/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797427187037
+26/12/16 13:19:48 INFO TransportClientFactory: Successfully created connection to 3f9cf40bf0fe/172.20.0.2:41253 after 38 ms (0 ms spent in bootstraps)
+26/12/16 13:19:48 INFO Utils: Fetching spark://3f9cf40bf0fe:41253/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-29ae11d3-5637-4972-90ae-898e17541b24/userFiles-f8a1aed2-8dda-411c-a3b7-060dc128255d/fetchFileTemp14922117446551087668.tmp
+26/12/16 13:19:49 INFO Executor: Adding file:/tmp/spark-29ae11d3-5637-4972-90ae-898e17541b24/userFiles-f8a1aed2-8dda-411c-a3b7-060dc128255d/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/16 13:19:49 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 34677.
+26/12/16 13:19:49 INFO NettyBlockTransferService: Server created on 3f9cf40bf0fe:34677
+26/12/16 13:19:49 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/16 13:19:49 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 3f9cf40bf0fe, 34677, None)
+26/12/16 13:19:49 INFO BlockManagerMasterEndpoint: Registering block manager 3f9cf40bf0fe:34677 with 2.2 GiB RAM, BlockManagerId(driver, 3f9cf40bf0fe, 34677, None)
+26/12/16 13:19:49 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 3f9cf40bf0fe, 34677, None)
+26/12/16 13:19:49 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 3f9cf40bf0fe, 34677, None)
+26/12/16 13:19:49 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797427188362/events_1_local-1797427188362.zstd
+contract OK: 9198 files
+rows by outcome:
++---------------------+-------+
+|outcome              |count  |
++---------------------+-------+
+|clean                |2156785|
+|duplicate            |8242   |
+|outside history range|46     |
++---------------------+-------+
+
+clean rows by event type and platform:
++----------+--------+-------+
+|event_type|platform|  count|
++----------+--------+-------+
+|  cart_add|     new| 147235|
+|  cart_add|     old|  72714|
+|  purchase|     new|  68190|
+|  purchase|     old|  33537|
+|    search|     new|  90285|
+|    search|     old|  44708|
+|      view|     new|1080776|
+|      view|     old| 534569|
+|  wishlist|     new|  56778|
+|  wishlist|     old|  27993|
++----------+--------+-------+
+
+anonymous (customer_id empty) by platform:
++--------+--------+------------------+
+|platform|count(1)|count(customer_id)|
++--------+--------+------------------+
+|     new| 1443264|            993365|
+|     old|  713521|            489813|
++--------+--------+------------------+
+
