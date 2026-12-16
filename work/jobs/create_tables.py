@@ -1,0 +1,38 @@
+"""3c: create the curated Iceberg tables (safe to re-run: IF NOT EXISTS)."""
+from pyspark.sql import SparkSession
+
+EVENTS = """
+CREATE TABLE IF NOT EXISTS lake.kk.events (
+    event_id STRING, session_id STRING, customer_id BIGINT, product_id INT,
+    event_type STRING, event_type_raw STRING, event_ts TIMESTAMP, price_ghs DECIMAL(12,2),
+    device STRING, city STRING, referrer STRING, order_id STRING, app_version STRING,
+    platform STRING, source_file STRING)
+USING iceberg
+PARTITIONED BY (months(event_ts))
+TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
+
+ORDER_LINES = """
+CREATE TABLE IF NOT EXISTS lake.kk.order_lines (
+    order_id STRING, line_no INT, customer_id BIGINT, product_id INT, quantity INT,
+    unit_price_ghs DECIMAL(12,2), discount_ghs DECIMAL(12,2), promo_code STRING,
+    order_ts TIMESTAMP, order_ts_recorded TIMESTAMP, ts_adjusted BOOLEAN,
+    channel STRING, city STRING, status STRING, exported_at TIMESTAMP,
+    platform STRING, source_file STRING)
+USING iceberg
+PARTITIONED BY (months(order_ts))
+TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
+
+
+def main():
+    spark = SparkSession.builder.appName("create_tables").config("spark.sql.session.timeZone", "UTC").getOrCreate()
+    spark.sparkContext.setLogLevel("WARN")
+    spark.sql("CREATE NAMESPACE IF NOT EXISTS lake.kk")
+    spark.sql(EVENTS)
+    spark.sql(ORDER_LINES)
+    spark.sql("SHOW TABLES IN lake.kk").show()
+    spark.sql("DESCRIBE TABLE EXTENDED lake.kk.events").filter("col_name LIKE '%Part%' OR col_name = 'Provider'").show(truncate=False)
+    spark.stop()
+
+
+if __name__ == "__main__":
+    main()
