@@ -1,14 +1,16 @@
 """3c: rebuild ONE month of the curated tables. Re-running gives the same result:
 only that month is replaced, never appended to, and no other month is touched.
 process_months() also serves rebuild_all.py: it reads, checks and labels a range of months
-once, then writes them month by month (see runtime_report.md)."""
+once, then writes them month by month (see runtime_report.md). Finance corrections are
+re-applied after every write, so reprocessing never loses them."""
 import argparse
 import datetime as dt
+import os
 import time
 
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import SparkSession, Window, functions as F
 
-from schemas import EVENTS_OLD, EVENTS_NEW, ORDERS_OLD, ORDERS_NEW
+from schemas import EVENTS_OLD, EVENTS_NEW, ORDERS_OLD, ORDERS_NEW, CORRECTIONS
 from sources import (read, check_contract, month_bounds,
                      event_folders_for_month, order_folders_for_month)
 from cleaning import (unify_old_events, unify_new_events, label_events,
@@ -21,6 +23,7 @@ EVENT_COLS = ["event_id", "session_id", "customer_id", "product_id", "event_type
 ORDER_COLS = ["order_id", "line_no", "customer_id", "product_id", "quantity", "unit_price_ghs",
               "discount_ghs", "promo_code", "order_ts", "order_ts_recorded", "ts_adjusted",
               "channel", "city", "status", "exported_at", "platform", "source_file"]
+CORRECTIONS_FILE = "corrections/finance_corrections.csv"
 
 
 def between(col, start, end):
@@ -42,6 +45,60 @@ def quarantine(labelled, source, month, key):
                     F.to_json(F.struct(*data_cols)).alias("row_json"),
                     F.current_timestamp().alias("written_at")))
     rows.writeTo("lake.kk_audit.rejected_rows").overwrite((F.col("source") == source) & (F.col("month") == month))
+
+
+def label_corrections(spark, data):
+    """Label every Finance correction: 'clean' (apply), duplicate, superseded, conflict, orphan or
+    rejected. Rules: one correction per order line; the latest raised_on wins; different values on
+    the same day are not guessed (conflict); corrections for unknown order lines are orphans."""
+    path = f"{data}/{CORRECTIONS_FILE}"
+    c = spark.read.csv(path, header=True, schema=CORRECTIONS, enforceSchema=False, mode="FAILFAST")
+    key = ["order_id", "line_no"]
+    lines = spark.table("lake.kk.order_lines").select(*key).withColumn("line_exists", F.lit(True))
+    same_day = Window.partitionBy(*key, "raised_on")
+    return (c.join(lines, key, "left")
+             .withColumn("latest", F.max("raised_on").over(Window.partitionBy(*key)))
+             .withColumn("values_same_day", F.size(F.collect_set("correct_discount_ghs").over(same_day)))
+             .withColumn("copy_no", F.row_number().over(same_day.orderBy("reason")))
+             .withColumn("outcome",
+                         F.when(F.col("order_id").isNull() | F.col("line_no").isNull()
+                                | F.col("correct_discount_ghs").isNull() | F.col("raised_on").isNull(),
+                                "rejected: missing key or value")
+                          .when(F.col("line_exists").isNull(), "orphan correction: no such order line")
+                          .when(F.col("raised_on") < F.col("latest"), "superseded by later correction")
+                          .when(F.col("values_same_day") > 1, "conflict: different corrections on the same day")
+                          .when(F.col("copy_no") > 1, "duplicate correction")
+                          .otherwise("clean"))
+             .withColumn("source_file", F.lit(path))
+             .drop("line_exists", "latest", "values_same_day", "copy_no"))
+
+
+def apply_corrections(spark, data, start=None, end=None):
+    """Apply Finance corrections with MERGE. Only lines whose values differ are touched, so a
+    re-run changes nothing. With start/end, only order lines in [start, end) are updated
+    (used after months are reprocessed). The exported value is kept in discount_ghs_recorded."""
+    if not os.path.exists(f"{data}/{CORRECTIONS_FILE}"):
+        print("corrections: no corrections file, nothing to apply")
+        return
+    lab = label_corrections(spark, data).cache()
+    show_counts("corrections", lab)
+    batch = F.coalesce(F.date_format("raised_on", "yyyy-MM"), F.lit("unknown"))
+    for b in [r[0] for r in lab.select(batch).distinct().collect()]:
+        quarantine(lab.filter(batch == b), "corrections", b,
+                   F.concat_ws("#", "order_id", F.col("line_no").cast("string")))
+    lab.filter("outcome = 'clean'").createOrReplaceTempView("corrections_to_apply")
+    in_range = "" if start is None else \
+        f" AND t.order_ts >= TIMESTAMP '{start}' AND t.order_ts < TIMESTAMP '{end}'"
+    spark.sql(f"""
+        MERGE INTO lake.kk.order_lines t
+        USING corrections_to_apply s
+        ON t.order_id = s.order_id AND t.line_no = s.line_no{in_range}
+        WHEN MATCHED AND (t.discount_ghs <> s.correct_discount_ghs
+                          OR t.correction_reason IS NULL OR t.correction_reason <> s.reason)
+        THEN UPDATE SET discount_ghs_recorded = coalesce(t.discount_ghs_recorded, t.discount_ghs),
+                        discount_ghs          = s.correct_discount_ghs,
+                        correction_reason     = s.reason""")
+    lab.unpersist()
 
 
 def months(first, last):
@@ -103,9 +160,15 @@ def process_months(spark, data, first_month, last_month):
         quarantine(ev_m, "events", m, F.col("event_id"))
 
         ol_m = ol.filter(between("order_ts", ms, me))
-        ol_m.filter("outcome = 'clean'").select(*ORDER_COLS) \
+        ol_m.filter("outcome = 'clean'") \
+            .select(*ORDER_COLS,
+                    F.lit(None).cast("decimal(12,2)").alias("discount_ghs_recorded"),  # set by corrections
+                    F.lit(None).cast("string").alias("correction_reason")) \
             .writeTo("lake.kk.order_lines").overwrite(between("order_ts", ms, me))
         quarantine(ol_m, "order_lines", m, F.concat_ws("#", "order_id", F.col("line_no").cast("string")))
+
+    # 4. re-apply Finance corrections to the months just rewritten from the raw exports
+    apply_corrections(spark, data, start, end)
     ev.unpersist()
     ol.unpersist()
 

@@ -1,6 +1,6 @@
 """Explicit schemas for every raw export (from data_findings.md, F9 / check A2)."""
 from pyspark.sql.types import (StructType, StructField, StringType, IntegerType, LongType,
-                               DoubleType, DecimalType, TimestampType, TimestampNTZType)
+                               DoubleType, DecimalType, TimestampType, TimestampNTZType, DateType)
 
 def _s(*cols):
     return StructType([StructField(name, typ, True) for name, typ in cols])
@@ -23,3 +23,12 @@ _ORDER_COLS = [("product_id", IntegerType()), ("quantity", IntegerType()), ("uni
                ("exported_at", TimestampNTZType())]
 ORDERS_OLD = _s(("order_id", StringType()), ("line_no", IntegerType()), ("customer_id", LongType()), *_ORDER_COLS)
 ORDERS_NEW = _s(("order_id", StringType()), ("line_no", IntegerType()), ("customer_id", StringType()), *_ORDER_COLS)
+
+# Finance corrections CSV: explicit schema, header names are checked against it (no inference)
+CORRECTIONS = StructType([
+    StructField("order_id", StringType(), True),
+    StructField("line_no", IntegerType(), True),
+    StructField("correct_discount_ghs", MONEY, True),
+    StructField("reason", StringType(), True),
+    StructField("raised_on", DateType(), True),
+])

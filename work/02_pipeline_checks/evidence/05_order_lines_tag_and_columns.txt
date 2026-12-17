@@ -1,0 +1,24 @@
+before_finance_corrections	TAG	5778995030179187591
+main	BRANCH	5778995030179187591
+order_id            	string              	                    
+line_no             	int                 	                    
+customer_id         	bigint              	                    
+product_id          	int                 	                    
+quantity            	int                 	                    
+unit_price_ghs      	decimal(12,2)       	                    
+discount_ghs        	decimal(12,2)       	                    
+promo_code          	string              	                    
+order_ts            	timestamp           	                    
+order_ts_recorded   	timestamp           	                    
+ts_adjusted         	boolean             	                    
+channel             	string              	                    
+city                	string              	                    
+status              	string              	                    
+exported_at         	timestamp           	                    
+platform            	string              	                    
+source_file         	string              	                    
+discount_ghs_recorded	decimal(12,2)       	                    
+correction_reason   	string              	                    
+                    	                    	                    
+# Partitioning      	                    	                    
+Part 0              	months(order_ts)    	                    

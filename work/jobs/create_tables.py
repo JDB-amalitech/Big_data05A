@@ -11,16 +11,21 @@ USING iceberg
 PARTITIONED BY (months(event_ts))
 TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd', 'write.distribution-mode'='none')"""
 
+# discount_ghs_recorded / correction_reason: filled only on lines Finance corrected (see apply_corrections).
+# merge-on-read: corrections write small delete files instead of rewriting data files; compaction folds them in.
 ORDER_LINES = """
 CREATE TABLE IF NOT EXISTS lake.kk.order_lines (
     order_id STRING, line_no INT, customer_id BIGINT, product_id INT, quantity INT,
     unit_price_ghs DECIMAL(12,2), discount_ghs DECIMAL(12,2), promo_code STRING,
     order_ts TIMESTAMP, order_ts_recorded TIMESTAMP, ts_adjusted BOOLEAN,
     channel STRING, city STRING, status STRING, exported_at TIMESTAMP,
-    platform STRING, source_file STRING)
+    platform STRING, source_file STRING,
+    discount_ghs_recorded DECIMAL(12,2), correction_reason STRING)
 USING iceberg
 PARTITIONED BY (months(order_ts))
-TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
+TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd',
+               'write.merge.mode'='merge-on-read', 'write.update.mode'='merge-on-read',
+               'write.delete.mode'='merge-on-read')"""
 
 AUDIT = """
 CREATE TABLE IF NOT EXISTS lake.kk_audit.rejected_rows (
@@ -29,7 +34,6 @@ CREATE TABLE IF NOT EXISTS lake.kk_audit.rejected_rows (
 USING iceberg
 PARTITIONED BY (source, month)
 TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
-
 
 
 def main():
