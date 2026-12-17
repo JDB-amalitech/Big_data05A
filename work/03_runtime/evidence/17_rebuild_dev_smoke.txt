@@ -1,0 +1,160 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 11:59:37 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 11:59:39 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 11:59:39 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 11:59:39 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 11:59:39 INFO ResourceUtils: ==============================================================
+26/12/17 11:59:39 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 11:59:39 INFO ResourceUtils: ==============================================================
+26/12/17 11:59:39 INFO SparkContext: Submitted application: rebuild_all
+26/12/17 11:59:39 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 11:59:39 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 11:59:39 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 11:59:39 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 11:59:39 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 11:59:39 INFO Utils: Successfully started service 'sparkDriver' on port 36193.
+26/12/17 11:59:39 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 11:59:39 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 11:59:39 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 11:59:39 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 11:59:39 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 11:59:39 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-df98654a-9f73-4eda-ba1d-4a337c0fe0cf
+26/12/17 11:59:39 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 11:59:40 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 11:59:40 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 11:59:40 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://d90160232fcc:36193/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797508779432
+26/12/17 11:59:40 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 11:59:40 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 11:59:40 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 11:59:40 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 11:59:40 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 11:59:40 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 11:59:40 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 11:59:40 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 11:59:40 INFO Executor: Starting executor ID driver on host d90160232fcc
+26/12/17 11:59:40 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 11:59:40 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 11:59:40 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 11:59:40 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2ef85f76 for default.
+26/12/17 11:59:40 INFO Executor: Fetching spark://d90160232fcc:36193/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797508779432
+26/12/17 11:59:40 INFO TransportClientFactory: Successfully created connection to d90160232fcc/172.20.0.2:36193 after 39 ms (0 ms spent in bootstraps)
+26/12/17 11:59:40 INFO Utils: Fetching spark://d90160232fcc:36193/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-ad39637a-60ef-4740-b770-2b9bac6d201a/userFiles-1dfbfa14-f6a1-40a6-ada5-c0eae4213e18/fetchFileTemp656960938246915561.tmp
+26/12/17 11:59:40 INFO Executor: Adding file:/tmp/spark-ad39637a-60ef-4740-b770-2b9bac6d201a/userFiles-1dfbfa14-f6a1-40a6-ada5-c0eae4213e18/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 11:59:40 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 40489.
+26/12/17 11:59:40 INFO NettyBlockTransferService: Server created on d90160232fcc:40489
+26/12/17 11:59:40 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 11:59:40 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, d90160232fcc, 40489, None)
+26/12/17 11:59:40 INFO BlockManagerMasterEndpoint: Registering block manager d90160232fcc:40489 with 2.2 GiB RAM, BlockManagerId(driver, d90160232fcc, 40489, None)
+26/12/17 11:59:40 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, d90160232fcc, 40489, None)
+26/12/17 11:59:40 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, d90160232fcc, 40489, None)
+26/12/17 11:59:41 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797508780402/events_1_local-1797508780402.zstd
+2024-10: contract OK for 27 files
+events: {'clean': 65105}
+26/12/17 11:59:58 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+order lines: {'clean': 2890}
+2024-10: 18.6 s
+2024-11: contract OK for 27 files
+events: {'clean': 69379}
+order lines: {'clean': 3228}
+2024-11: 6.6 s
+2024-12: contract OK for 26 files
+events: {'clean': 99500}
+order lines: {'clean': 4717}
+2024-12: 5.9 s
+2025-01: contract OK for 25 files
+events: {'clean': 66927}
+order lines: {'clean': 3114}
+2025-01: 5.1 s
+2025-02: contract OK for 24 files
+events: {'clean': 67682}
+order lines: {'clean': 3226}
+2025-02: 5.3 s
+2025-03: contract OK for 23 files
+events: {'clean': 75008}
+order lines: {'clean': 3534}
+2025-03: 4.3 s
+2025-04: contract OK for 22 files
+events: {'clean': 76400}
+order lines: {'clean': 3597}
+2025-04: 4.7 s
+2025-05: contract OK for 21 files
+events: {'clean': 80625}
+order lines: {'clean': 3920}
+2025-05: 4.1 s
+2025-06: contract OK for 20 files
+events: {'clean': 78220}
+order lines: {'clean': 3735}
+2025-06: 3.6 s
+2025-07: contract OK for 2418 files
+events: {'clean': 80018}
+order lines: {'clean': 3668}
+2025-07: 11.9 s
+2025-08: contract OK for 3664 files
+events: {'clean': 83750}
+order lines: {'clean': 3984}
+2025-08: 12.5 s
+2025-09: contract OK for 3567 files
+events: {'clean': 83265}
+order lines: {'clean': 3937}
+2025-09: 10.9 s
+2025-10: contract OK for 1287 files
+events: {'clean': 90342}
+order lines: {'clean': 4195}
+2025-10: 5.7 s
+2025-11: contract OK for 50 files
+events: {'clean': 93531}
+order lines: {'clean': 4296, 'superseded by later export': 4296}
+2025-11: 4.1 s
+2025-12: contract OK for 50 files
+events: {'clean': 136291}
+order lines: {'clean': 6523}
+2025-12: 5.3 s
+2026-01: contract OK for 49 files
+events: {'clean': 90302}
+order lines: {'clean': 4198}
+2026-01: 4.4 s
+2026-02: contract OK for 45 files
+events: {'clean': 88361, 'duplicate': 8242}
+order lines: {'clean': 4287}
+2026-02: 5.1 s
+2026-03: contract OK for 46 files
+events: {'clean': 99302}
+order lines: {'clean': 4520}
+2026-03: 4.1 s
+2026-04: contract OK for 44 files
+events: {'clean': 100495}
+order lines: {'clean': 4809}
+2026-04: 4.3 s
+2026-05: contract OK for 44 files
+events: {'clean': 104270}
+order lines: {'clean': 4931}
+2026-05: 4.4 s
+2026-06: contract OK for 42 files
+events: {'clean': 102320}
+order lines: {'clean': 4829}
+2026-06: 3.8 s
+2026-07: contract OK for 42 files
+events: {'clean': 107420}
+order lines: {'clean': 5073}
+2026-07: 4.0 s
+2026-08: contract OK for 41 files
+events: {'clean': 111326}
+order lines: {'clean': 5283}
+2026-08: 4.1 s
+2026-09: contract OK for 35 files
+events: {'outside history range': 46, 'clean': 106946}
+order lines: {'clean': 5233}
+2026-09: 4.1 s
+FULL REBUILD: 146.7 s
++-----------+-------+-----------+---------+
+|     source|  clean|quarantined|raw_total|
++-----------+-------+-----------+---------+
+|     events|2156785|       8288|  2165073|
+|order_lines| 101727|       4296|   106023|
++-----------+-------+-----------+---------+
+
+
+real	2m37.312s
+user	0m0.075s
+sys	0m0.122s
