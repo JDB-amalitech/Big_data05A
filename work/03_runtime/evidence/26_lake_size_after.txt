@@ -1,0 +1,2 @@
+4.1G	/home/jovyan/lake/warehouse/kk
+91M	/home/jovyan/lake/warehouse/kk_audit

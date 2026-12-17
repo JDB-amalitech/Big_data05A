@@ -1,0 +1,13 @@
+kk.events: live files 384 -> 24, live MB 2026.2 -> 1847.6, snapshots 191 -> 5
+  compaction: 384 files rewritten into 24
+  expired: 900 data files, 327 manifests deleted
+  orphan files removed: 0
+kk.order_lines: live files 24 -> 24, live MB 97.7 -> 97.7, snapshots 191 -> 5
+  compaction: 0 files rewritten into 0
+  expired: 163 data files, 325 manifests deleted
+  orphan files removed: 0
+kk_audit.rejected_rows: live files 4 -> 4, live MB 23.8 -> 23.8, snapshots 328 -> 5
+  compaction: 0 files rewritten into 0
+  expired: 49 data files, 97 manifests deleted
+  orphan files removed: 0
+real	8m4.603s
