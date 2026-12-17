@@ -1,5 +1,7 @@
 """3c: rebuild ONE month of the curated tables. Re-running gives the same result:
-only that month is replaced, never appended to, and no other month is touched."""
+only that month is replaced, never appended to, and no other month is touched.
+process_months() also serves rebuild_all.py: it reads, checks and labels a range of months
+once, then writes them month by month (see runtime_report.md)."""
 import argparse
 import datetime as dt
 import time
@@ -27,7 +29,7 @@ def between(col, start, end):
 
 
 def show_counts(name, labelled):
-    """Print how many rows got each outcome (the month's reconciliation)."""
+    """Print how many rows got each outcome (the reconciliation of this pass)."""
     print(f"{name}:", {r["outcome"]: r["count"] for r in labelled.groupBy("outcome").count().collect()})
 
 
@@ -42,45 +44,75 @@ def quarantine(labelled, source, month, key):
     rows.writeTo("lake.kk_audit.rejected_rows").overwrite((F.col("source") == source) & (F.col("month") == month))
 
 
-def process_month(spark, data, month):
-    start, end = month_bounds(month)
-    first = start.isoformat() == HISTORY_START      # the history's first month
-    last = end.isoformat() == HISTORY_END           # the history's last month
-    e_old, e_new = event_folders_for_month(data, start, end, include_before=first, include_after=last)
+def months(first, last):
+    """All months 'YYYY-MM' from first to last, inclusive."""
+    d = dt.date.fromisoformat(first + "-01")
+    while d.strftime("%Y-%m") <= last:
+        yield d.strftime("%Y-%m")
+        d = (d.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
+
+
+def event_keep(start, end):
+    """Events that belong to [start, end). The history's first/last month also keep events
+    outside the history, so they are quarantined instead of lost (F12)."""
+    keep = between("event_ts", start, end)
+    if start.isoformat() == HISTORY_START:
+        keep = keep | (F.col("event_ts") < HISTORY_START)
+    if end.isoformat() == HISTORY_END:
+        keep = keep | (F.col("event_ts") >= HISTORY_END)
+    return keep
+
+
+def process_months(spark, data, first_month, last_month):
+    """Read, check and label a range of whole months once, then write them month by month.
+    One month (first_month == last_month) is the single-month reprocess. Each month is
+    overwritten on its own, so any month can be re-run alone with the same result."""
+    start, _ = month_bounds(first_month)
+    _, end = month_bounds(last_month)
+    label = first_month if first_month == last_month else f"{first_month}..{last_month}"
+    e_old, e_new = event_folders_for_month(data, start, end,
+                                           include_before=start.isoformat() == HISTORY_START,
+                                           include_after=end.isoformat() == HISTORY_END)
     o_old, o_new = order_folders_for_month(data, start)
 
-    # 1. contract check on every file this month needs, before reading anything
+    # 1. contract check on every file this range needs, before reading anything
     n = (check_contract(EVENTS_OLD, e_old) + check_contract(EVENTS_NEW, e_new)
          + check_contract(ORDERS_OLD, o_old) + check_contract(ORDERS_NEW, o_new))
-    print(f"{month}: contract OK for {n} files")
+    print(f"{label}: contract OK for {n} files")
 
-    # 2. events: this month's events; the first/last month also take events outside the history (F12)
-    keep = between("event_ts", start, end)
-    if first:
-        keep = keep | (F.col("event_ts") < HISTORY_START)
-    if last:
-        keep = keep | (F.col("event_ts") >= HISTORY_END)
+    # 2. read and label once for the whole range
     events = (unify_old_events(read(spark, EVENTS_OLD, e_old))
               .unionByName(unify_new_events(read(spark, EVENTS_NEW, e_new)))
-              .filter(keep))
+              .filter(event_keep(start, end)))
     ev = label_events(events).cache()
     show_counts("events", ev)
-    ev.filter("outcome = 'clean'").select(*EVENT_COLS) \
-      .writeTo("lake.kk.events").overwrite(between("event_ts", start, end))
-    quarantine(ev, "events", month, F.col("event_id"))
 
-    # 3. orders: coarse filter (copies share the recorded time), fix clock, label, keep this month
-    day = dt.timedelta(days=1)
+    day = dt.timedelta(days=1)   # coarse filter: copies share the recorded time
     orders = (unify_old_orders(read(spark, ORDERS_OLD, o_old))
               .unionByName(unify_new_orders(read(spark, ORDERS_NEW, o_new)))
               .filter(between("order_ts", start - day, end + day)))
     ol = label_orders(fix_app_clock(orders)).filter(between("order_ts", start, end)).cache()
     show_counts("order lines", ol)
-    ol.filter("outcome = 'clean'").select(*ORDER_COLS) \
-      .writeTo("lake.kk.order_lines").overwrite(between("order_ts", start, end))
-    quarantine(ol, "order_lines", month, F.concat_ws("#", "order_id", F.col("line_no").cast("string")))
+
+    # 3. write month by month (same overwrite and quarantine as before)
+    for m in months(first_month, last_month):
+        ms, me = month_bounds(m)
+        ev_m = ev.filter(event_keep(ms, me))
+        ev_m.filter("outcome = 'clean'").select(*EVENT_COLS) \
+            .writeTo("lake.kk.events").overwrite(between("event_ts", ms, me))
+        quarantine(ev_m, "events", m, F.col("event_id"))
+
+        ol_m = ol.filter(between("order_ts", ms, me))
+        ol_m.filter("outcome = 'clean'").select(*ORDER_COLS) \
+            .writeTo("lake.kk.order_lines").overwrite(between("order_ts", ms, me))
+        quarantine(ol_m, "order_lines", m, F.concat_ws("#", "order_id", F.col("line_no").cast("string")))
     ev.unpersist()
     ol.unpersist()
+
+
+def process_month(spark, data, month):
+    """Single-month reprocess (unchanged command): a range of one month."""
+    process_months(spark, data, month, month)
 
 
 def main():

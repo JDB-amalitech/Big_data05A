@@ -1,0 +1,13 @@
+lake.kk.events: live files 384 -> 24, live MB 2026.2 -> 1847.6, snapshots 60 -> 5
+  compaction: 384 files rewritten into 24
+  expired: 904 data files, 135 manifests deleted
+  orphan files removed: 0
+lake.kk.order_lines: live files 24 -> 24, live MB 97.7 -> 97.7, snapshots 60 -> 5
+  compaction: 0 files rewritten into 0
+  expired: 55 data files, 110 manifests deleted
+  orphan files removed: 0
+lake.kk_audit.rejected_rows: live files 4 -> 4, live MB 23.8 -> 23.8, snapshots 115 -> 5
+  compaction: 0 files rewritten into 0
+  expired: 15 data files, 31 manifests deleted
+  orphan files removed: 0
+real	5m27.968s

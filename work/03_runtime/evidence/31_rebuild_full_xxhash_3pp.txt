@@ -1,0 +1,120 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+26/12/17 15:55:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/17 15:55:24 INFO SparkContext: Running Spark version 4.1.2
+26/12/17 15:55:24 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 15:55:24 INFO SparkContext: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 15:55:25 INFO ResourceUtils: ==============================================================
+26/12/17 15:55:25 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 15:55:25 INFO ResourceUtils: ==============================================================
+26/12/17 15:55:25 INFO SparkContext: Submitted application: rebuild_all
+26/12/17 15:55:25 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 15:55:25 INFO Utils: Successfully started service 'sparkDriver' on port 33603.
+26/12/17 15:55:25 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 15:55:25 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 15:55:25 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 15:55:25 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 15:55:25 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 15:55:25 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-a773f2b0-d0b0-4193-abe1-aec0976be8e8
+26/12/17 15:55:25 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 15:55:25 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 15:55:25 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 15:55:25 INFO SparkContext: Added JAR file:///opt/iceberg/iceberg-spark-runtime-4.1_2.13-1.11.0.jar at spark://d90160232fcc:33603/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797522924944
+26/12/17 15:55:25 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 15:55:25 INFO ResourceProfile: Limiting resource is cpu
+26/12/17 15:55:25 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 15:55:25 INFO SecurityManager: Changing view acls to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing modify acls to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing view acls groups to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: Changing modify acls groups to: jovyan
+26/12/17 15:55:25 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: jovyan groups with view permissions: EMPTY; users with modify permissions: jovyan; groups with modify permissions: EMPTY; RPC SSL disabled
+26/12/17 15:55:25 INFO Executor: Starting executor ID driver on host d90160232fcc
+26/12/17 15:55:25 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/17 15:55:25 INFO Executor: Java version 21.0.11+10-1-24.04.2-Ubuntu
+26/12/17 15:55:25 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/17 15:55:25 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@2ef85f76 for default.
+26/12/17 15:55:25 INFO Executor: Fetching spark://d90160232fcc:33603/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar with timestamp 1797522924944
+26/12/17 15:55:25 INFO TransportClientFactory: Successfully created connection to d90160232fcc/172.20.0.2:33603 after 29 ms (0 ms spent in bootstraps)
+26/12/17 15:55:25 INFO Utils: Fetching spark://d90160232fcc:33603/jars/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to /tmp/spark-48c02f15-f790-495f-be54-a232cfa7cb2d/userFiles-44e9d9ac-87d1-4b9c-9e25-c01824f3c7d0/fetchFileTemp16514984656177211667.tmp
+26/12/17 15:55:26 INFO Executor: Adding file:/tmp/spark-48c02f15-f790-495f-be54-a232cfa7cb2d/userFiles-44e9d9ac-87d1-4b9c-9e25-c01824f3c7d0/iceberg-spark-runtime-4.1_2.13-1.11.0.jar to class loader default
+26/12/17 15:55:26 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45555.
+26/12/17 15:55:26 INFO NettyBlockTransferService: Server created on d90160232fcc:45555
+26/12/17 15:55:26 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 15:55:26 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, d90160232fcc, 45555, None)
+26/12/17 15:55:26 INFO BlockManagerMasterEndpoint: Registering block manager d90160232fcc:45555 with 2.2 GiB RAM, BlockManagerId(driver, d90160232fcc, 45555, None)
+26/12/17 15:55:26 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, d90160232fcc, 45555, None)
+26/12/17 15:55:26 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, d90160232fcc, 45555, None)
+26/12/17 15:55:26 INFO RollingEventLogFilesWriter: Logging events to file:/home/jovyan/lake/spark-events/eventlog_v2_local-1797522925776/events_1_local-1797522925776.zstd
+2024-10..2024-12: contract OK for 39 files
+events: {'outside history range': 113, 'clean': 11671236}
+order lines: {'clean': 552279}
+26/12/17 15:57:26 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+2024-10..2024-12: 169.7 s
+2025-01..2025-03: contract OK for 35 files
+events: {'clean': 10392494}
+order lines: {'clean': 491024}
+2025-01..2025-03: 130.0 s
+2025-04..2025-06: contract OK for 30 files
+events: {'clean': 11619382}
+order lines: {'clean': 551469}
+2025-04..2025-06: 127.2 s
+2025-07..2025-09: contract OK for 8285 files
+events: {'clean': 12409598}
+order lines: {'clean': 587455}
+2025-07..2025-09: 178.1 s
+2025-10..2025-12: contract OK for 1348 files
+26/12/17 16:07:17 WARN MemoryStore: Not enough space to cache rdd_469_13 in memory! (computed 12.0 MiB so far)
+26/12/17 16:07:17 WARN BlockManager: Persisting block rdd_469_13 to disk instead.
+26/12/17 16:07:19 WARN MemoryStore: Not enough space to cache rdd_469_15 in memory! (computed 12.0 MiB so far)
+26/12/17 16:07:19 WARN BlockManager: Persisting block rdd_469_15 to disk instead.
+26/12/17 16:07:24 WARN MemoryStore: Not enough space to cache rdd_469_12 in memory! (computed 23.1 MiB so far)
+26/12/17 16:07:24 WARN BlockManager: Persisting block rdd_469_12 to disk instead.
+26/12/17 16:07:35 WARN MemoryStore: Not enough space to cache rdd_469_14 in memory! (computed 45.3 MiB so far)
+26/12/17 16:07:35 WARN BlockManager: Persisting block rdd_469_14 to disk instead.
+events: {'clean': 15929686}
+order lines: {'clean': 754017, 'superseded by later export': 220811}
+2025-10..2025-12: 228.7 s
+2026-01..2026-03: contract OK for 109 files
+26/12/17 16:11:13 WARN MemoryStore: Not enough space to cache rdd_587_15 in memory! (computed 44.5 MiB so far)
+26/12/17 16:11:13 WARN BlockManager: Persisting block rdd_587_15 to disk instead.
+events: {'clean': 13871703, 'duplicate': 429495}
+order lines: {'clean': 655336}
+2026-01..2026-03: 179.9 s
+2026-04..2026-06: contract OK for 105 files
+26/12/17 16:14:00 WARN MemoryStore: Not enough space to cache rdd_705_12 in memory! (computed 22.9 MiB so far)
+26/12/17 16:14:00 WARN BlockManager: Persisting block rdd_705_12 to disk instead.
+26/12/17 16:14:01 WARN MemoryStore: Not enough space to cache rdd_705_14 in memory! (computed 22.9 MiB so far)
+26/12/17 16:14:01 WARN BlockManager: Persisting block rdd_705_14 to disk instead.
+26/12/17 16:14:06 WARN MemoryStore: Not enough space to cache rdd_705_13 in memory! (computed 45.2 MiB so far)
+26/12/17 16:14:06 WARN BlockManager: Persisting block rdd_705_13 to disk instead.
+events: {'clean': 15247630}
+order lines: {'clean': 723215}
+2026-04..2026-06: 184.1 s
+2026-07..2026-09: contract OK for 99 files
+26/12/17 16:17:11 WARN MemoryStore: Not enough space to cache rdd_823_12 in memory! (computed 12.0 MiB so far)
+26/12/17 16:17:11 WARN BlockManager: Persisting block rdd_823_12 to disk instead.
+26/12/17 16:17:11 WARN MemoryStore: Not enough space to cache rdd_823_13 in memory! (computed 12.0 MiB so far)
+26/12/17 16:17:11 WARN BlockManager: Persisting block rdd_823_13 to disk instead.
+26/12/17 16:17:12 WARN MemoryStore: Not enough space to cache rdd_823_14 in memory! (computed 12.0 MiB so far)
+26/12/17 16:17:12 WARN BlockManager: Persisting block rdd_823_14 to disk instead.
+26/12/17 16:17:12 WARN MemoryStore: Not enough space to cache rdd_823_15 in memory! (computed 12.0 MiB so far)
+26/12/17 16:17:12 WARN BlockManager: Persisting block rdd_823_15 to disk instead.
+events: {'outside history range': 470, 'clean': 16351581}
+order lines: {'clean': 774684}
+2026-07..2026-09: 198.6 s
+FULL REBUILD (3 months per pass): 1396.3 s
++-----------+---------+-----------+---------+
+|     source|    clean|quarantined|raw_total|
++-----------+---------+-----------+---------+
+|     events|107493310|     430078|107923388|
+|order_lines|  5089479|     220811|  5310290|
++-----------+---------+-----------+---------+
+
+
+real	23m28.066s
+user	0m0.231s
+sys	0m0.279s
