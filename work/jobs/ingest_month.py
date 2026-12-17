@@ -88,7 +88,11 @@ def main():
     ap.add_argument("--month", required=True, help="YYYY-MM")
     ap.add_argument("--data", default="/home/jovyan/data/dev")
     a = ap.parse_args()
-    spark = SparkSession.builder.appName(f"ingest_month_{a.month}").config("spark.sql.session.timeZone", "UTC").getOrCreate()
+    spark = (SparkSession.builder
+             .appName(f"ingest_month_{a.month}")
+             .config("spark.sql.session.timeZone", "UTC")     # cut days/months in UTC (= Ghana time)
+             .config("spark.sql.shuffle.partitions", "16")   # tuned: 4 cores x 4, see runtime_report.md
+             .getOrCreate())
     spark.sparkContext.setLogLevel("WARN")
     t0 = time.time()
     process_month(spark, a.data, a.month)

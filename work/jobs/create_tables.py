@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS lake.kk.events (
     platform STRING, source_file STRING)
 USING iceberg
 PARTITIONED BY (months(event_ts))
-TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd')"""
+TBLPROPERTIES ('format-version'='2', 'write.parquet.compression-codec'='zstd', 'write.distribution-mode'='none')"""
 
 ORDER_LINES = """
 CREATE TABLE IF NOT EXISTS lake.kk.order_lines (
