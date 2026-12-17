@@ -1,0 +1,15 @@
+application local-1797508039365  ingest_month_2025-11  started 2026-12-17T11:47:18.488GMT  duration 91.7 s
+
+stage  wall s  tasks  input MB shuf read MB shuf write MB spill mem MB spill disk MB  name
+    2    37.9     16       0.0        355.1           0.0          0.0           0.0  collect at /home/jovyan/work/jobs/ingest_month.py:31
+    5    15.2     16     324.4          0.0           0.0          0.0           0.0  overwrite at NativeMethodAccessorImpl.java:0
+    1    10.7      8      12.9          0.0         355.1          0.0           0.0  collect at /home/jovyan/work/jobs/ingest_month.py:31
+    9     3.1      9       0.0          0.0          28.8          0.0           0.0  collect at /home/jovyan/work/jobs/ingest_month.py:31
+   10     2.5     16       0.0         28.8           0.0          0.0           0.0  collect at /home/jovyan/work/jobs/ingest_month.py:31
+   16     2.1     16      28.1          0.0          17.8          0.0           0.0  overwrite at NativeMethodAccessorImpl.java:0
+    7     1.5     16     324.4          0.0           0.0          0.0           0.0  overwrite at NativeMethodAccessorImpl.java:0
+    0     1.4     37       0.0          0.0           0.0          0.0           0.0  parquet at NativeMethodAccessorImpl.java:0
+   13     1.1     16      28.1          0.0          11.7          0.0           0.0  overwrite at NativeMethodAccessorImpl.java:0
+   14     0.9     16       0.0         11.7           0.0          0.0           0.0  overwrite at NativeMethodAccessorImpl.java:0
+
+stages: 18, total stage wall time 77.6 s, spill to disk 0.0 MB
