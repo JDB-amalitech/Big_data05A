@@ -1,0 +1,11 @@
+read + label: 364.7 s
+  clean: 107493310
+  duplicate: 429495
+  outside history range: 583
+  raw rows: 107923388
+write clean Parquet: 156.6 s
+TOTAL: 521.3 s
+
+real	8m43.434s
+user	0m0.184s
+sys	0m0.199s
