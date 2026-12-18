@@ -1,0 +1,8 @@
+    raise SchemaChanged(f"STOPPED: {len(errors)} of {n_files} file(s) are missing columns or changed types. "
+                        "Nothing was read or written. Add a mapping for the new layout, then re-run the affected month.\n"
+                        + "\n".join(errors[:20]))
+sources.SchemaChanged: STOPPED: 1 of 34 file(s) are missing columns or changed types. Nothing was read or written. Add a mapping for the new layout, then re-run the affected month.
+/home/jovyan/lake/drills/dev_copy/clickstream/ingest_date=2026-09-15/part-99999-drill.parquet
+   missing: ['price_pesewas']
+   type changed: []
+   new: ['price_minor (int64)']

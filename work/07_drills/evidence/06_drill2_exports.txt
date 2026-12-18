@@ -1,0 +1,2 @@
+case_extra: 3136 rows, columns: event_id, session_id, customer_id, product_id, event_type, event_ts, price_pesewas, device, city, referrer, order_id, app_version, loyalty_tier
+case_renamed: 3136 rows, columns: event_id, session_id, customer_id, product_id, event_type, event_ts, price_minor, device, city, referrer, order_id, app_version

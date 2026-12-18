@@ -1,0 +1,7 @@
+/home/jovyan/lake/drills/case_extra/ingest_date=2026-09-15/part-drill.parquet: new column(s) not used yet: ['loyalty_tier (string)']
+case_extra: ACCEPTED (1 file)
+case_renamed: STOPPED LOUDLY: STOPPED: 1 of 1 file(s) are missing columns or changed types. Nothing was read or written. Add a mapping for the new layout, then re-run the affected month.
+/home/jovyan/lake/drills/case_renamed/ingest_date=2026-09-15/part-drill.parquet
+   missing: ['price_pesewas']
+   type changed: []
+   new: ['price_minor (int64)']
