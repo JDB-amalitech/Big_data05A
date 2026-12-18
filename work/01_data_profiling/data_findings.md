@@ -255,3 +255,21 @@ For comparison, the **2× data** we just generated:
 | Files | 9,255 | 9,279 |
 
 The 2× raw-row total (events + its own duplicates) will show up in the DuckDB and Spark outputs when you run them. Both must show the same number.
+### Measured on dev data (scale 0.02); full-history results are in section 8
+## 8. Full-history results (scale 1.0)
+
+Sections 1–7 were measured on the dev data (scale 0.02). The pipeline was then run on the full
+history; every raw row is accounted for.
+
+| Source | Raw rows | Kept (curated) | Quarantined, with reason | Evidence |
+|---|---|---|---|---|
+| events | 107,923,388 | 107,493,310 | 430,078 = 429,495 duplicate + 583 outside history range | `work/03_runtime/evidence/31_rebuild_full_xxhash_3pp.txt` |
+| order lines | 5,310,290 | 5,089,479 | 220,811 superseded by later export (Nov 2025 re-export) | same |
+| Finance corrections | 1,891 | 1,884 applied | 7 = 5 orphan (no such order line) + 2 duplicate | `work/02_pipeline_checks/evidence/06_`–`09_` |
+
+- Clean events + outside-range events = 107,493,310 + 583 = **107,493,893**, exactly the number of
+  events the generator reported.
+- **F12 at full scale:** 583 events fall outside 1 Oct 2024 – 30 Sep 2026: 113 before the start
+  (10 of them in the `year=2024/month=09` folder, read only for the first month) and 470 after the end.
+- **F7 at full scale:** all 429,495 duplicates are in February 2026 (`21_month_2026-02_xxhash_correctness.txt`).
+- Corrections add GHS 347,582.51 of discount (113,329,123.69 → 113,676,706.20, `08_corrections_before_after.txt`).

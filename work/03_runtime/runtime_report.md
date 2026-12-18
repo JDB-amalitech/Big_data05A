@@ -73,7 +73,7 @@ The 90-day request reads 90 daily files (252.6 MB) and skips 36 monthly files (1
 | One month < 3 min (180 s) | Nov 2025 median **103.3 s**; largest month Aug 2026 median **111.5 s** | **Met** |
 | Full rebuild < 20 min (1,200 s) | **1,408.1 s** (23m28.066s), single run | **Missed by 208.1 s (17%)** |
 
-Full rebuild history: 3,350 s (55m50s, before tuning, with a notebook Spark session competing)
+Full rebuild history: 3,350 s (55m50s, before tuning, with a notebook Spark session competing; output not saved)
 → 1,941.0 s (tuned settings) → 1,408.1 s (cheaper duplicate check + 3 months per pass).
 Reconciliation was exact in every run: events 107,493,310 + 430,078 = 107,923,388;
 order lines 5,089,479 + 220,811 = 5,310,290.
