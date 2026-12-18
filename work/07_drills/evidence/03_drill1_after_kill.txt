@@ -1,0 +1,5 @@
+events_mar	lines_mar	corrected_lines	events_last_commit	lines_last_commit
+4951418	233853	1884	2026-12-18 12:56:29.737	2026-12-18 10:02:54.69
+orphan event files (dry run, nothing deleted): 0
+orphan files in lake.kk.order_lines (dry run, nothing deleted): 0
+orphan files in lake.kk_audit.rejected_rows (dry run, nothing deleted): 0
