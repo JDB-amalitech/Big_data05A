@@ -100,3 +100,6 @@ Watch its memory from another terminal with `docker stats`.
 docker compose down        # stop; keeps the data, the warehouse and the jar
 docker compose down -v     # also deletes the generated data and the warehouse
 ```
+| `30_rebuild_dev_3pp.txt` | dev rebuild, 3 months per pass (correctness check) | real 202.3 s; events 2,156,785 + 8,288 = 2,165,073; orders 101,727 + 4,296 = 106,023 |
+| `31_rebuild_full_xxhash_3pp.txt` | full rebuild, xxhash + 3 months per pass (single run) | real 1,408.1 s (23m28.066s) vs target 1,200 s, missed by 208 s; events 107,493,310 + 430,078 = 107,923,388; orders 5,089,479 + 220,811 = 5,310,290 |
+| `32_maintenance_after_rebuild.txt` | maintenance after the rebuild | events 384 → 24 files, 2,026.2 → 1,847.6 MB, snapshots 60 → 5; same result as `25_` |

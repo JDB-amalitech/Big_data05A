@@ -228,3 +228,30 @@ Cross-checks:
 - Files read: 10 old + 9,188 new = 9,198 clickstream files, the number Adwoa's script reported reading.
 - **E1:** 33,537 + 68,190 = **101,727** clean purchase events = 101,727 clean order lines.
 - **E2:** 0 product IDs in the events are missing from the product catalogue, so every product event can be given a category.
+
+Here are the totals for the full history (1×), from your own evidence:
+
+| What | Number | Where it comes from |
+|---|---|---|
+| Events the generator created | **107,493,893** | generator output (full history run) |
+| Raw rows in the files | **107,923,388** | 107,493,893 events + 429,495 resent duplicate copies |
+| Clean events (kept) | **107,493,310** | Spark and DuckDB, identical |
+| Duplicates (quarantined) | **429,495** | the February 2026 resend |
+| Outside history range (quarantined) | **583** | events dated before Oct 2024 or after Sep 2026 |
+| Size on disk | **2.16 GB**, 9,255 files | generator output |
+
+How the numbers fit together:
+- **clean + outside = generator events:** 107,493,310 + 583 = **107,493,893**
+- **generator events + duplicates = raw rows:** 107,493,893 + 429,495 = **107,923,388**
+
+So "107.9 million" in my table means the **raw rows read (107,923,388)**. That's what both engines had to process.
+
+For comparison, the **2× data** we just generated:
+
+| What | 1× (real history) | 2× (generator maximum) |
+|---|---|---|
+| Events created | 107,493,893 | 215,138,822 |
+| Size on disk | 2.16 GB | 4.13 GB |
+| Files | 9,255 | 9,279 |
+
+The 2× raw-row total (events + its own duplicates) will show up in the DuckDB and Spark outputs when you run them. Both must show the same number.
