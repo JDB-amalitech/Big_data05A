@@ -1,0 +1,4 @@
+layout	files	mb
+daily files needed (3 Jul - 30 Sep)	90	252.6
+daily files skipped (1-2 Jul)	2	5.1
+monthly files skipped (all older months)	36	1572.8

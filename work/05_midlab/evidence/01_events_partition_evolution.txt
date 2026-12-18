@@ -1,0 +1,23 @@
+spec_id	files	mb
+0	39	1854.3
+events
+107493310
+col_name	data_type	comment
+event_id            	string              	                    
+session_id          	string              	                    
+customer_id         	bigint              	                    
+product_id          	int                 	                    
+event_type          	string              	                    
+event_type_raw      	string              	                    
+event_ts            	timestamp           	                    
+price_ghs           	decimal(12,2)       	                    
+device              	string              	                    
+city                	string              	                    
+referrer            	string              	                    
+order_id            	string              	                    
+app_version         	string              	                    
+platform            	string              	                    
+source_file         	string              	                    
+                    	                    	                    
+# Partitioning      	                    	                    
+Part 0              	days(event_ts)      	                    

@@ -1,0 +1,15 @@
+application local-1797589245452  build_daily_category  started 2026-12-18T10:20:44.721GMT  duration 0.0 s
+
+stage  wall s  tasks  input MB shuf read MB shuf write MB spill mem MB spill disk MB  name
+    2     8.7      1       0.0          0.0          16.3          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+    1     7.0     24       6.7          0.0           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+    4     2.0      4       0.0         16.3           0.1          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+    0     0.7      1       0.0          0.0           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+   17     0.3      1       0.0          0.0           0.0          0.0           0.0  createOrReplace at NativeMethodAccessorImpl.java:0
+    8     0.2      1       0.0          0.1           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+   12     0.1      1       0.0          0.1           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+   27     0.1      1       0.0          0.0           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+   21     0.1      1       0.0          0.0           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+   33     0.1      1       0.0          0.0           0.0          0.0           0.0  $anonfun$withThreadLocalCaptured$2 at CompletableFuture.java
+
+stages: 17, total stage wall time 19.4 s, spill to disk 0.0 MB

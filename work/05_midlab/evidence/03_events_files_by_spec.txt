@@ -1,0 +1,5 @@
+spec_id	files	mb	avg_mb
+0	36	1572.8	43.69
+1	92	257.6	2.8
+events
+107493310
