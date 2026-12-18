@@ -116,9 +116,9 @@ def side(m, kind, rate):
     b_net, b_pend = F.col(f"baseline_net_ghs_{kind}"), F.col(f"baseline_pending_net_ghs_{kind}")
     expected = (net + pend * rate) - (b_net + b_pend * rate)
     return (during.join(base, "promo_code", "left")
-                  .withColumn(f"net_uplift_ghs_{kind}", F.round(expected, 2))
-                  .withColumn(f"net_uplift_low_ghs_{kind}", F.round(net - (b_net + b_pend), 2))
-                  .withColumn(f"net_uplift_high_ghs_{kind}", F.round((net + pend) - b_net, 2))
+                  .withColumn(f"net_uplift_ghs_{kind}", F.round(expected, 2).cast("decimal(18,2)"))
+                  .withColumn(f"net_uplift_low_ghs_{kind}", F.round(net - (b_net + b_pend), 2).cast("decimal(18,2)"))
+                  .withColumn(f"net_uplift_high_ghs_{kind}", F.round((net + pend) - b_net, 2).cast("decimal(18,2)"))
                   .withColumn(f"net_uplift_pct_{kind}",   # null when the normal weeks earned 0
                               F.round(F.try_divide(expected * 100, b_net + b_pend * rate), 1)))
 
