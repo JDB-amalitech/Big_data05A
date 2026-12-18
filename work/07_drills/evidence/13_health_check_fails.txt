@@ -1,0 +1,10 @@
+PASS  no duplicate events: 107493310 rows, 107493310 distinct event_id
+PASS  no duplicate order lines: 5089479 rows, 5089479 distinct (order_id, line_no)
+PASS  no events outside the history: 0 outside 2024-10-01 .. 2026-10-01
+PASS  every month present in events: missing: none
+PASS  every month present in order_lines: missing: none
+PASS  corrected lines keep the exported discount: 0 corrected lines without it
+FAIL  corrected lines = valid corrections: 1884 corrected, 21 valid
+PASS  every quarantined row has a known reason: 0 with an unknown reason
+7 of 8 checks passed
+exit code: 1

@@ -116,6 +116,7 @@ SELECT 'daily category rows', count(*) FROM lake.kk.daily_category_90d" 2>/dev/n
 
 Raw rows always reconcile: events 107,493,310 + 430,078 = 107,923,388; order lines
 5,089,479 + 220,811 = 5,310,290.
+Automatic version: `work/jobs/check_health.py` checks the same rules and exits with code 1 on any failure (see `IMPROVEMENT.md`).
 
 ## 8. Known environment notes
 - The DuckDB experiment needs `pip install duckdb==2.0.1` inside the spark container. The install
