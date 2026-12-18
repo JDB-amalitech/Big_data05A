@@ -1,0 +1,8 @@
+events	107493310
+order_lines	5089479
+corrected order lines	1884
+quarantined events	430078
+quarantined corrections	7
+quarantined order_lines	220811
+promotions	74
+daily category rows	360
