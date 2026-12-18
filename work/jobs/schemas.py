@@ -32,3 +32,23 @@ CORRECTIONS = StructType([
     StructField("reason", StringType(), True),
     StructField("raised_on", DateType(), True),
 ])
+
+# reference files: explicit schemas, header names checked (no inference)
+PROMOTIONS = StructType([
+    StructField("promo_code", StringType(), True),
+    StructField("promo_name", StringType(), True),
+    StructField("category", StringType(), True),
+    StructField("hero_product_id", IntegerType(), True),
+    StructField("discount_pct", IntegerType(), True),
+    StructField("starts_at_local", TimestampType(), True),   # Ghana local time = UTC
+    StructField("ends_at_local", TimestampType(), True),
+])
+PRODUCTS = StructType([
+    StructField("product_id", IntegerType(), True),
+    StructField("product_name", StringType(), True),
+    StructField("category", StringType(), True),
+    StructField("subcategory", StringType(), True),
+    StructField("brand", StringType(), True),
+    StructField("list_price_ghs", MONEY, True),
+    StructField("launched_on", DateType(), True),
+])

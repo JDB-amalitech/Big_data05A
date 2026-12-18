@@ -1,0 +1,4 @@
+final_status	lines	pct
+delivered	28123	90.7
+cancelled	1751	5.6
+returned	1138	3.7
